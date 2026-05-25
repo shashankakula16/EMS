@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+                xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — EMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- ===== NAVIGATION BAR ===== -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-logo">👥</span>
+        <span class="nav-title">Employee Management System</span>
+    </div>
+    <div class="nav-links">
+        <a th:href="@{/dashboard}" class="nav-link active">📊 Dashboard</a>
+        <a th:href="@{/employees}" class="nav-link">👤 Employees</a>
+        <a th:href="@{/employees/add}" class="nav-link">➕ Add Employee</a>
+        <span class="nav-user">🔑 <span sec:authentication="name">Admin</span></span>
+        <a th:href="@{/logout}" class="nav-link nav-logout">🚪 Logout</a>
+    </div>
+</nav>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="main-container">
+
+    <div class="page-header">
+        <h1>📊 Dashboard</h1>
+        <p class="page-subtitle">Welcome back! Here's your workforce overview.</p>
+    </div>
+
+    <!-- ===== STATS CARDS ===== -->
+    <div class="stats-grid">
+
+        <div class="stat-card stat-blue">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <div class="stat-number" th:text="${totalEmployees}">0</div>
+                <div class="stat-label">Total Employees</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <div class="stat-number" th:text="${activeEmployees}">0</div>
+                <div class="stat-label">Active Employees</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-red">
+            <div class="stat-icon">❌</div>
+            <div class="stat-info">
+                <div class="stat-number" th:text="${inactiveEmployees}">0</div>
+                <div class="stat-label">Inactive Employees</div>
+            </div>
+        </div>
+
+        <div class="stat-card stat-purple">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-info">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Departments</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== QUICK ACTIONS ===== -->
+    <div class="section-card">
+        <h2 class="section-title">⚡ Quick Actions</h2>
+        <div class="quick-actions">
+            <a th:href="@{/employees/add}" class="quick-btn btn-primary">
+                ➕ Add New Employee
+            </a>
+            <a th:href="@{/employees}" class="quick-btn btn-secondary">
+                📋 View All Employees
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== RECENT EMPLOYEES ===== -->
+    <div class="section-card">
+        <div class="section-header">
+            <h2 class="section-title">🕐 Recently Added Employees</h2>
+            <a th:href="@{/employees}" class="view-all-link">View All →</a>
+        </div>
+
+        <!-- Show message if no employees -->
+        <div th:if="${#lists.isEmpty(recentEmployees)}" class="empty-state">
+            <p>No employees found. <a th:href="@{/employees/add}">Add your first employee!</a></p>
+        </div>
+
+        <!-- Employees table -->
+        <div th:if="${!#lists.isEmpty(recentEmployees)}">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="emp : ${recentEmployees}">
+                        <td>
+                            <span class="emp-id" th:text="${emp.employeeId}">EMP-0001</span>
+                        </td>
+                        <td>
+                            <div class="emp-name-cell">
+                                <div class="emp-avatar" th:text="${#strings.substring(emp.firstName,0,1)}">R</div>
+                                <span th:text="${emp.fullName}">Full Name</span>
+                            </div>
+                        </td>
+                        <td th:text="${emp.department}">Engineering</td>
+                        <td th:text="${emp.designation}">Developer</td>
+                        <td>
+                            <span th:class="${emp.status == 'Active'} ? 'badge badge-active' : 'badge badge-inactive'"
+                                  th:text="${emp.status}">Active</span>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <a th:href="@{/employees/view/{id}(id=${emp.id})}"
+                                   class="btn-action btn-view" title="View">👁</a>
+                                <a th:href="@{/employees/edit/{id}(id=${emp.id})}"
+                                   class="btn-action btn-edit" title="Edit">✏️</a>
+                                <a th:href="@{/employees/delete/{id}(id=${emp.id})}"
+                                   class="btn-action btn-delete" title="Delete"
+                                   onclick="return confirm('Delete this employee?')">🗑️</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div><!-- end main-container -->
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

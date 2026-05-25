@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+                xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' — EMS'">Employee Form — EMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-logo">👥</span>
+        <span class="nav-title">Employee Management System</span>
+    </div>
+    <div class="nav-links">
+        <a th:href="@{/dashboard}" class="nav-link">📊 Dashboard</a>
+        <a th:href="@{/employees}" class="nav-link">👤 Employees</a>
+        <a th:href="@{/employees/add}" class="nav-link active">➕ Add Employee</a>
+        <span class="nav-user">🔑 <span sec:authentication="name">Admin</span></span>
+        <a th:href="@{/logout}" class="nav-link nav-logout">🚪 Logout</a>
+    </div>
+</nav>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="main-container">
+
+    <div class="page-header">
+        <h1 th:text="${pageTitle}">Employee Form</h1>
+        <a th:href="@{/employees}" class="btn btn-secondary">← Back to List</a>
+    </div>
+
+    <!-- Error Message -->
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        ⚠️ <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- ===== FORM CARD ===== -->
+    <div class="section-card">
+
+        <!--
+            If employee.id is null → it's ADD mode → POST to /employees/add
+            If employee.id exists  → it's EDIT mode → POST to /employees/update/{id}
+        -->
+        <form th:action="${employee.id == null} ? @{/employees/add} : @{/employees/update/{id}(id=${employee.id})}"
+              th:object="${employee}"
+              method="POST"
+              class="emp-form">
+
+            <!-- CSRF token for security -->
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <!-- ===== PERSONAL INFORMATION ===== -->
+            <div class="form-section">
+                <h3 class="form-section-title">👤 Personal Information</h3>
+
+                <div class="form-grid">
+
+                    <!-- First Name -->
+                    <div class="form-group">
+                        <label for="firstName">First Name <span class="required">*</span></label>
+                        <input type="text" id="firstName" th:field="*{firstName}"
+                               class="form-control" placeholder="e.g. Rahul"
+                               th:classappend="${#fields.hasErrors('firstName')} ? 'is-invalid'">
+                        <div class="field-error" th:if="${#fields.hasErrors('firstName')}"
+                             th:errors="*{firstName}">Error</div>
+                    </div>
+
+                    <!-- Last Name -->
+                    <div class="form-group">
+                        <label for="lastName">Last Name <span class="required">*</span></label>
+                        <input type="text" id="lastName" th:field="*{lastName}"
+                               class="form-control" placeholder="e.g. Sharma"
+                               th:classappend="${#fields.hasErrors('lastName')} ? 'is-invalid'">
+                        <div class="field-error" th:if="${#fields.hasErrors('lastName')}"
+                             th:errors="*{lastName}">Error</div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="email">Email Address <span class="required">*</span></label>
+                        <input type="email" id="email" th:field="*{email}"
+                               class="form-control" placeholder="e.g. rahul@company.com"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                        <div class="field-error" th:if="${#fields.hasErrors('email')}"
+                             th:errors="*{email}">Error</div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" th:field="*{phone}"
+                               class="form-control" placeholder="e.g. 9876543210">
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" th:field="*{gender}" class="form-control">
+                            <option value="">-- Select Gender --</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Date of Birth -->
+                    <div class="form-group">
+                        <label for="dateOfBirth">Date of Birth</label>
+                        <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}"
+                               class="form-control">
+                    </div>
+
+                    <!-- Address (full width) -->
+                    <div class="form-group form-group-full">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" th:field="*{address}"
+                               class="form-control" placeholder="e.g. 123 Main Street, City">
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ===== WORK INFORMATION ===== -->
+            <div class="form-section">
+                <h3 class="form-section-title">💼 Work Information</h3>
+
+                <div class="form-grid">
+
+                    <!-- Department -->
+                    <div class="form-group">
+                        <label for="department">Department <span class="required">*</span></label>
+                        <select id="department" th:field="*{department}"
+                                class="form-control"
+                                th:classappend="${#fields.hasErrors('department')} ? 'is-invalid'">
+                            <option value="">-- Select Department --</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Human Resources">Human Resources</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Operations">Operations</option>
+                            <option value="IT Support">IT Support</option>
+                            <option value="Design">Design</option>
+                        </select>
+                        <div class="field-error" th:if="${#fields.hasErrors('department')}"
+                             th:errors="*{department}">Error</div>
+                    </div>
+
+                    <!-- Designation -->
+                    <div class="form-group">
+                        <label for="designation">Designation <span class="required">*</span></label>
+                        <input type="text" id="designation" th:field="*{designation}"
+                               class="form-control" placeholder="e.g. Software Engineer"
+                               th:classappend="${#fields.hasErrors('designation')} ? 'is-invalid'">
+                        <div class="field-error" th:if="${#fields.hasErrors('designation')}"
+                             th:errors="*{designation}">Error</div>
+                    </div>
+
+                    <!-- Salary -->
+                    <div class="form-group">
+                        <label for="salary">Salary (₹) <span class="required">*</span></label>
+                        <input type="number" id="salary" th:field="*{salary}"
+                               class="form-control" placeholder="e.g. 50000" min="0" step="100"
+                               th:classappend="${#fields.hasErrors('salary')} ? 'is-invalid'">
+                        <div class="field-error" th:if="${#fields.hasErrors('salary')}"
+                             th:errors="*{salary}">Error</div>
+                    </div>
+
+                    <!-- Joining Date -->
+                    <div class="form-group">
+                        <label for="joiningDate">Joining Date</label>
+                        <input type="date" id="joiningDate" th:field="*{joiningDate}"
+                               class="form-control">
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-group">
+                        <label for="status">Employment Status</label>
+                        <select id="status" th:field="*{status}" class="form-control">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ===== FORM BUTTONS ===== -->
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    💾 <span th:text="${employee.id == null} ? 'Save Employee' : 'Update Employee'">Save</span>
+                </button>
+                <a th:href="@{/employees}" class="btn btn-secondary btn-lg">Cancel</a>
+            </div>
+
+        </form>
+    </div>
+
+</div><!-- end main-container -->
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

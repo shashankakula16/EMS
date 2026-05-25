@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+                xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Profile — EMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-logo">👥</span>
+        <span class="nav-title">Employee Management System</span>
+    </div>
+    <div class="nav-links">
+        <a th:href="@{/dashboard}" class="nav-link">📊 Dashboard</a>
+        <a th:href="@{/employees}" class="nav-link">👤 Employees</a>
+        <a th:href="@{/employees/add}" class="nav-link">➕ Add Employee</a>
+        <span class="nav-user">🔑 <span sec:authentication="name">Admin</span></span>
+        <a th:href="@{/logout}" class="nav-link nav-logout">🚪 Logout</a>
+    </div>
+</nav>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="main-container">
+
+    <div class="page-header">
+        <h1>👤 Employee Profile</h1>
+        <div style="display:flex; gap:12px;">
+            <a th:href="@{/employees/edit/{id}(id=${employee.id})}" class="btn btn-warning">
+                ✏️ Edit Employee
+            </a>
+            <a th:href="@{/employees}" class="btn btn-secondary">← Back to List</a>
+        </div>
+    </div>
+
+    <!-- ===== PROFILE HERO CARD ===== -->
+    <div class="profile-hero">
+        <div class="profile-avatar-large" th:text="${#strings.substring(employee.firstName,0,1)}">R</div>
+        <div class="profile-hero-info">
+            <h2 th:text="${employee.fullName}">Full Name</h2>
+            <p class="profile-designation" th:text="${employee.designation}">Designation</p>
+            <p class="profile-dept">🏢 <span th:text="${employee.department}">Department</span></p>
+            <div>
+                <span th:class="${employee.status == 'Active'} ? 'badge badge-active' : 'badge badge-inactive'"
+                      th:text="${employee.status}">Active</span>
+                <span class="emp-id-badge" th:text="${employee.employeeId}">EMP-0001</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DETAILS GRID ===== -->
+    <div class="details-grid">
+
+        <!-- Personal Information -->
+        <div class="section-card">
+            <h3 class="section-title">👤 Personal Information</h3>
+            <div class="info-list">
+                <div class="info-row">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-value" th:text="${employee.fullName}">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email</span>
+                    <span class="info-value" th:text="${employee.email}">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Phone</span>
+                    <span class="info-value" th:text="${employee.phone} ?: '—'">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Gender</span>
+                    <span class="info-value" th:text="${employee.gender} ?: '—'">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Date of Birth</span>
+                    <span class="info-value"
+                          th:text="${employee.dateOfBirth} != null ? ${#temporals.format(employee.dateOfBirth, 'dd MMM yyyy')} : '—'">
+                        —
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Address</span>
+                    <span class="info-value" th:text="${employee.address} ?: '—'">—</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Work Information -->
+        <div class="section-card">
+            <h3 class="section-title">💼 Work Information</h3>
+            <div class="info-list">
+                <div class="info-row">
+                    <span class="info-label">Employee ID</span>
+                    <span class="info-value">
+                        <span class="emp-id" th:text="${employee.employeeId}">EMP-0001</span>
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Department</span>
+                    <span class="info-value" th:text="${employee.department}">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Designation</span>
+                    <span class="info-value" th:text="${employee.designation}">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Salary</span>
+                    <span class="info-value salary-text"
+                          th:text="'₹' + ${#numbers.formatDecimal(employee.salary, 0, 'COMMA', 2, 'POINT')}">
+                        ₹0
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Joining Date</span>
+                    <span class="info-value"
+                          th:text="${employee.joiningDate} != null ? ${#temporals.format(employee.joiningDate, 'dd MMM yyyy')} : '—'">
+                        —
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Status</span>
+                    <span th:class="${employee.status == 'Active'} ? 'badge badge-active' : 'badge badge-inactive'"
+                          th:text="${employee.status}">Active</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== DANGER ZONE ===== -->
+    <div class="section-card danger-zone">
+        <h3 class="section-title" style="color:#dc2626;">⚠️ Danger Zone</h3>
+        <p style="color:#666; margin-bottom:16px;">
+            Permanently delete this employee from the database. This action cannot be undone.
+        </p>
+        <a th:href="@{/employees/delete/{id}(id=${employee.id})}"
+           class="btn btn-danger"
+           th:onclick="'return confirmDelete(\'' + ${employee.fullName} + '\')'">
+            🗑️ Delete This Employee
+        </a>
+    </div>
+
+</div><!-- end main-container -->
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
